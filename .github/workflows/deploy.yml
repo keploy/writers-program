@@ -16,10 +16,18 @@ jobs:
 
     steps:
     - uses: actions/checkout@v3
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 20
+        cache: npm
+    - name: Install dependencies
+      run: npm ci
+    - name: Build static site
+      run: npm run build
     - name: Deploy
       uses: reggionick/s3-deploy@v3
       with:
-        folder: "."
+        folder: "./out"
         bucket: ${{ secrets.S3_BUCKET }}
         bucket-region: ${{ secrets.S3_BUCKET_REGION }}
         dist-id: ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}

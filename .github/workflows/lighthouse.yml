@@ -15,14 +15,19 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version: 20
 
       - name: Install static server
         run: npm install -g serve
 
+      - name: Build PR branch
+        run: |
+          npm ci
+          npm run build
+
       - name: Serve PR branch (background on port 3001)
         run: |
-          serve . -l 3001 &
+          serve out -l 3001 &
           sleep 5
       - name: Checkout main branch into separate folder
         run: |
@@ -31,7 +36,14 @@ jobs:
       - name: Serve Main branch (background on port 3000)
         run: |
           cd main-branch
-          serve . -l 3000 &
+          # main may still be the legacy static site (no package.json)
+          if [ -f package.json ]; then
+            npm ci
+            npm run build
+            serve out -l 3000 &
+          else
+            serve . -l 3000 &
+          fi
           cd ..
           sleep 5
 
